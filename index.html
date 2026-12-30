@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Quest: Um Dia na Squad — PixelPay Tech</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070b14;
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(16, 185, 129, 0.12), transparent 42%),
+                radial-gradient(circle at 90% 15%, rgba(99, 102, 241, 0.14), transparent 42%),
+                radial-gradient(circle at 50% 95%, rgba(6, 182, 212, 0.10), transparent 45%);
+            color: #f1f5f9;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+
+        .glass-panel {
+            background: linear-gradient(155deg, rgba(20, 30, 52, 0.90), rgba(10, 15, 28, 0.94));
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+        }
+
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in {
+            animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes toastIn {
+            0% { opacity: 0; transform: translate(-50%, -20px) scale(0.92); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -14px) scale(0.95); }
+        }
+        .toast-anim {
+            animation: toastIn 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Scrollbar discreta */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+
+        #office-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+    <!-- Toast de Medalha Desbloqueada -->
+    <div id="medal-toast-container" class="fixed top-4 left-1/2 z-50 pointer-events-none"></div>
+
+    <!-- ========================================================= -->
+    <!-- TELA INICIAL (BOAS-VINDAS À PIXELPAY TECH)                -->
+    <!-- ========================================================= -->
+    <section id="screen-intro" class="flex-1 flex flex-col items-center justify-center p-4 sm:p-8 max-w-4xl mx-auto w-full">
+        <div class="glass-panel rounded-3xl p-6 sm:p-10 w-full text-center animate-in">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                PIXELPAY TECH • SIMULADOR EDUCATIVO DE QA
+            </div>
+
+            <h1 class="font-display text-4xl sm:text-5xl font-bold tracking-tight mb-3 bg-gradient-to-r from-emerald-300 via-cyan-200 to-indigo-300 bg-clip-text text-transparent">
+                QA Quest: Um Dia na Squad
+            </h1>
+            <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed mb-6">
+                Bem-vindo(a) ao seu primeiro dia como Analista de QA na <b class="text-white">PixelPay Tech</b>!
+                Acompanhe a squad das <b class="text-cyan-300">09:00 às 18:00</b>, resolva tarefas práticas reais,
+                escape das <b class="text-amber-300">pegadinhas clássicas de QA</b>, conquiste <b>7 medalhas</b> e evolua sua patente!
+            </p>
+
+            <!-- Apresentação da Squad -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-7 text-left">
+                <div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-center">
+                    <div class="text-xl mb-1">🕵️</div>
+                    <div class="font-bold text-xs text-emerald-300">Você (QA)</div>
+                    <div class="text-[11px] text-slate-400">Guardião da Qualidade</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/25 text-center">
+                    <div class="text-xl mb-1">💻</div>
+                    <div class="font-bold text-xs text-cyan-300">Leo (Dev)</div>
+                    <div class="text-[11px] text-slate-400">"Na minha máquina roda"</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/25 text-center">
+                    <div class="text-xl mb-1">📋</div>
+                    <div class="font-bold text-xs text-amber-300">Carla (PO)</div>
+                    <div class="text-[11px] text-slate-400">Foco no negócio e prazo</div>
+                </div>
+                <div class="p-3 rounded-2xl bg-violet-500/10 border border-violet-500/25 text-center">
+                    <div class="text-xl mb-1">☕</div>
+                    <div class="font-bold text-xs text-violet-300">Rafa (TL)</div>
+                    <div class="text-[11px] text-slate-400">Arquitetura & Deploy</div>
+                </div>
+                <div class="col-span-2 sm:col-span-1 p-3 rounded-2xl bg-yellow-500/10 border border-yellow-500/25 text-center">
+                    <div class="text-xl mb-1">✨</div>
+                    <div class="font-bold text-xs text-yellow-300">Bia (Mentora)</div>
+                    <div class="text-[11px] text-slate-400">Dicas reais de QA</div>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <button onclick="startExpediente()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-display font-bold text-lg shadow-xl shadow-emerald-950/50 active:scale-95 transition flex items-center gap-2">
+                    <i class="fa-solid fa-play"></i> BATER O PONTO (09:00)
+                </button>
+                <button onclick="SoundFX.toggle()" class="sound-btn px-4 py-3.5 rounded-2xl glass hover:bg-white/10 text-slate-300 hover:text-white transition text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-volume-high text-emerald-400"></i> <span>Som: Ligado</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TELA PRINCIPAL DO JOGO (HUD + ESCRITÓRIO + TAREFA)        -->
+    <!-- ========================================================= -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col max-w-6xl mx-auto w-full p-2.5 sm:p-4 gap-3">
+        <!-- BARRA SUPERIOR (HUD) -->
+        <header class="glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+            <!-- Esquerda: Hora, Fase e Patente -->
+            <div class="flex items-center gap-3 flex-wrap">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-white/10 font-mono text-xs sm:text-sm font-bold text-cyan-300">
+                    <i class="fa-regular fa-clock"></i>
+                    <span id="hud-clock">09:00</span>
+                </div>
+                <div class="flex flex-col">
+                    <div class="flex items-center gap-2">
+                        <span id="hud-phase" class="text-xs font-extrabold text-white">Fase 1/5</span>
+                        <span id="hud-rank" class="text-[11px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold">Estagiário QA</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 font-mono">XP: <b id="hud-xp" class="text-amber-300">0</b></div>
+                </div>
+            </div>
+
+            <!-- Centro: Barra de Qualidade do Produto -->
+            <div class="flex-1 min-w-[150px] max-w-xs">
+                <div class="flex items-center justify-between text-[11px] font-bold mb-1">
+                    <span class="text-slate-300"><i class="fa-solid fa-shield-halved text-emerald-400 mr-1"></i>Qualidade do Produto</span>
+                    <span id="hud-quality-val" class="font-mono text-emerald-300">75%</span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden border border-white/10">
+                    <div id="hud-quality-bar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500" style="width: 75%"></div>
+                </div>
+            </div>
+
+            <!-- Direita: Medalhas, Caderno do QA, Som -->
+            <div class="flex items-center gap-2">
+                <button onclick="openMedalsModal()" class="px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition" title="Ver Medalhas">
+                    <i class="fa-solid fa-medal"></i>
+                    <span id="hud-medals">0/7</span>
+                </button>
+                <button onclick="openNotebookModal()" class="px-3 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 text-indigo-200 text-xs font-bold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span class="hidden sm:inline">Caderno do QA</span>
+                </button>
+                <button onclick="SoundFX.toggle()" class="sound-btn p-2 rounded-xl glass hover:bg-white/10 text-slate-300 hover:text-white transition" title="Som">
+                    <i class="fa-solid fa-volume-high text-sm text-emerald-400"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- CENÁRIO DO ESCRITÓRIO ANIMADO (HTML5 CANVAS) -->
+        <div class="glass rounded-2xl overflow-hidden relative w-full h-48 sm:h-56 shrink-0 border border-white/10">
+            <canvas id="office-canvas"></canvas>
+            <div class="absolute top-2.5 left-3 px-2.5 py-1 rounded-lg bg-slate-950/75 border border-white/10 text-[10px] font-mono text-slate-300 pointer-events-none">
+                <span class="text-emerald-400 font-bold">●</span> PIXELPAY TECH — ESCRITÓRIO DA SQUAD
+            </div>
+        </div>
+
+        <!-- ÁREA INTERATIVA DA FASE ATUAL -->
+        <main id="stage-area" class="flex-1 glass-panel rounded-3xl p-4 sm:p-6 md:p-7 animate-in">
+            <!-- Injetado dinamicamente conforme a fase/etapa -->
+        </main>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- TELA FINAL (CERTIFICADO & RESUMO DO EXPEDIENTE)           -->
+    <!-- ========================================================= -->
+    <section id="screen-end" class="hidden flex-1 flex items-center justify-center p-4 sm:p-8 max-w-4xl mx-auto w-full">
+        <div id="end-card" class="glass-panel rounded-3xl p-6 sm:p-10 w-full animate-in">
+            <!-- Preenchido via JS -->
+        </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: CADERNO DO QA (GLOSSÁRIO DESBLOQUEÁVEL)            -->
+    <!-- ========================================================= -->
+    <div id="modal-notebook" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-book-open text-indigo-400 text-lg"></i>
+                    <h3 class="font-display text-xl font-bold text-white">Caderno do QA — Conceitos Aprendidos</h3>
+                </div>
+                <button onclick="closeModal('modal-notebook')" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="notebook-list" class="p-5 overflow-y-auto space-y-3 text-sm">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: QUADRO DE MEDALHAS                                 -->
+    <!-- ========================================================= -->
+    <div id="modal-medals" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="glass-panel rounded-3xl max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-medal text-amber-400 text-lg"></i>
+                    <h3 class="font-display text-xl font-bold text-white">Quadro de Medalhas (7)</h3>
+                </div>
+                <button onclick="closeModal('modal-medals')" class="p-2 rounded-xl hover:bg-white/10 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="medals-grid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Preenchido via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LÓGICA COMPLETA DO JOGO (JAVASCRIPT PURO)                 -->
+    <!-- ========================================================= -->
+    <script>
+        /* =========================================================
+           1. SISTEMA DE ÁUDIO SINTETIZADO (WEB AUDIO API)
+           ========================================================= */
+        const SoundFX = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (AudioCtx) this.ctx = new AudioCtx();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+
+            toggle() {
+                this.enabled = !this.enabled;
+                document.querySelectorAll('.sound-btn').forEach(btn => {
+                    const i = btn.querySelector('i');
+                    const s = btn.querySelector('span');
+                    if (i) i.className = this.enabled ? 'fa-solid fa-volume-high text-emerald-400' : 'fa-solid fa-volume-xmark text-slate-500';
+                    if (s) s.textContent = this.enabled ? 'Som: Ligado' : 'Som: Mudo';
+                });
+                if (this.enabled) this.click();
+            },
+
+            tone(freq, type = 'sine', dur = 0.11, vol = 0.08, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                if (!this.ctx) return;
+                try {
+                    const o = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    o.type = type;
+                    o.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                    g.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                    g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+                    o.connect(g);
+                    g.connect(this.ctx.destination);
+                    o.start(this.ctx.currentTime + delay);
+                    o.stop(this.ctx.currentTime + delay + dur);
+                } catch (e) {}
+            },
+
+            click() { this.tone(540, 'sine', 0.06, 0.06); },
+            success() {
+                this.tone(523.25, 'triangle', 0.11, 0.09, 0);
+                this.tone(659.25, 'triangle', 0.11, 0.09, 0.08);
+                this.tone(783.99, 'triangle', 0.16, 0.09, 0.16);
+            },
+            error() {
+                this.tone(210, 'sawtooth', 0.14, 0.08, 0);
+                this.tone(155, 'sawtooth', 0.18, 0.08, 0.1);
+            },
+            medal() {
+                [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => this.tone(n, 'triangle', 0.2, 0.1, idx * 0.09));
+            },
+            bugFound() {
+                this.tone(440, 'square', 0.07, 0.06, 0);
+                this.tone(660, 'square', 0.1, 0.06, 0.06);
+            }
+        };
+
+        /* =========================================================
+           2. MEDALHAS E GLOSSÁRIO (CADERNO DO QA)
+           ========================================================= */
+        const MEDALS_DEF = [
+            { id: 'aguia', name: 'Olho de Águia', icon: '🦅', desc: 'Mandou bem em Shift-Left e Refinamento de Requisitos.' },
+            { id: 'bordas', name: 'Mestre das Bordas', icon: '📐', desc: 'Dominou Análise de Valor Limite e Partição de Equivalência.' },
+            { id: 'cacador', name: 'Caçador de Bugs', icon: '🐛', desc: 'Encontrou todos os 3 bugs no simulador de Checkout HML.' },
+            { id: 'escriba', name: 'Escriba de Evidências', icon: '📝', desc: 'Montou Bug Report impecável e dominou Severidade vs Prioridade.' },
+            { id: 'guardiao', name: 'Guardião da Produção', icon: '🛡️', desc: 'Definiu a estratégia correta de Reteste e Regressão no Deploy.' },
+            { id: 'imune', name: 'Imune a Pegadinhas', icon: '🧠', desc: 'Acertou todas as perguntas de pegadinha de primeira!' },
+            { id: 'pixelpay', name: 'Selo QA PixelPay', icon: '🏆', desc: 'Completou o expediente com Qualidade do Produto >= 80%.' }
+        ];
+
+        const GLOSSARY_DEF = [
+            { id: 'shift_left', title: 'Shift-Left Testing', text: 'Trazer o QA desde o refinamento dos requisitos. Corrigir um erro de regra na Planning custa até 10x menos do que corrigir em Produção!' },
+            { id: 'bva', title: 'Análise de Valor Limite (BVA)', text: 'Os bugs adoram morar nas fronteiras (<, <=, >, >=). Testar exatamente o limite mínimo, máximo e seus vizinhos imediatos encontra a maioria dos erros de regra.' },
+            { id: 'principio_ausencia', title: 'Presença vs. Ausência de Defeitos', text: 'Testar reduz a probabilidade de defeitos, mas nunca prova que um sistema é 100% livre de bugs. Teste exaustivo é impossível.' },
+            { id: 'exploratorio', title: 'Teste Exploratório & Evidências', text: 'Explorar o sistema simulando comportamentos reais e extremos (valores negativos, cupons vencidos, duplo clique) observando o Console/Network.' },
+            { id: 'bug_report', title: 'Bug Report Profissional', text: 'Um bom reporte tem Título objetivo, Passos para Reproduzir, Resultado Esperado vs. Obtido, Ambiente e Evidências (print, vídeo ou log HTTP).' },
+            { id: 'sev_prio', title: 'Severidade vs. Prioridade', text: 'Severidade = impacto técnico no sistema. Prioridade = urgência de negócio. Um erro de grafia na marca tem Baixa Severidade, mas Alta Prioridade!' },
+            { id: 'reteste_reg', title: 'Reteste vs. Regressão', text: 'Reteste confirma que o bug corrigido não ocorre mais. Regressão garante que a correção não quebrou outras funcionalidades existentes.' },
+            { id: 'falacia', title: 'Falácia da Ausência de Erros', text: 'Um software com ZERO bugs técnicos ainda pode ser um fracasso se não resolver o problema real do usuário ou for difícil de usar.' }
+        ];
+
+        /* =========================================================
+           3. ESTADO GLOBAL DO JOGO
+           ========================================================= */
+        let state = {
+            phase: 1, // 1 a 5
+            xp: 0,
+            quality: 75,
+            medals: new Set(),
+            glossary: new Set(),
+            trapsTotal: 0,
+            trapsFirstTryCorrect: 0,
+            trapFailedAny: false,
+            serverAlertTimer: 0,
+            confetti: []
+        };
+
+        function getRank(xp) {
+            if (xp >= 950) return 'QA Sênior';
+            if (xp >= 600) return 'QA Pleno';
+            if (xp >= 300) return 'QA Júnior';
+            return 'Estagiário QA';
+        }
+
+        function updateHUD(clockStr) {
+            if (clockStr) document.getElementById('hud-clock').textContent = clockStr;
+            document.getElementById('hud-phase').textContent = `Fase ${state.phase}/5`;
+            document.getElementById('hud-rank').textContent = getRank(state.xp);
+            document.getElementById('hud-xp').textContent = state.xp;
+
+            const q = Math.max(0, Math.min(100, Math.round(state.quality)));
+            document.getElementById('hud-quality-val').textContent = `${q}%`;
+            const bar = document.getElementById('hud-quality-bar');
+            bar.style.width = `${q}%`;
+            bar.className = q < 45
+                ? 'h-full bg-rose-500 transition-all duration-500'
+                : 'h-full bg-gradient-to-r from-emerald-500 to-cyan-400 transition-all duration-500';
+
+            document.getElementById('hud-medals').textContent = `${state.medals.size}/7`;
+        }
+
+        function addXP(amount) {
+            state.xp += amount;
+            updateHUD();
+        }
+
+        function changeQuality(delta) {
+            state.quality = Math.max(0, Math.min(100, state.quality + delta));
+            if (delta < 0) state.serverAlertTimer = 3.2;
+            updateHUD();
+        }
+
+        function unlockGlossary(id) {
+            state.glossary.add(id);
+        }
+
+        function unlockMedal(id) {
+            if (state.medals.has(id)) return;
+            state.medals.add(id);
+            updateHUD();
+            SoundFX.medal();
+            spawnOfficeConfetti();
+
+            const m = MEDALS_DEF.find(x => x.id === id);
+            const container = document.getElementById('medal-toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast-anim glass-panel px-5 py-3 rounded-2xl border border-amber-400/50 flex items-center gap-3 shadow-2xl mb-2';
+            toast.innerHTML = `
+                <span class="text-2xl">${m.icon}</span>
+                <div>
+                    <div class="text-[10px] font-mono uppercase tracking-wider text-amber-300 font-bold">Medalha Desbloqueada!</div>
+                    <div class="font-display font-bold text-sm text-white">${m.name}</div>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3500);
+        }
+
+        /* =========================================================
+           4. ESCRITÓRIO ANIMADO EM HTML5 CANVAS (5 BONEQUINHOS)
+           ========================================================= */
+        const OFFICE_CHARS = [
+            { id: 'qa', name: 'Você (QA)', x: 150, y: 140, color: '#10b981', dark: '#047857', speech: '', speechTimer: 0, phase: 0 },
+            { id: 'dev', name: 'Leo (Dev)', x: 310, y: 135, color: '#06b6d4', dark: '#0e7490', speech: '', speechTimer: 0, phase: 1.2 },
+            { id: 'po', name: 'Carla (PO)', x: 470, y: 140, color: '#f59e0b', dark: '#b45309', speech: '', speechTimer: 0, phase: 2.4 },
+            { id: 'tl', name: 'Rafa (TL)', x: 630, y: 135, color: '#8b5cf6', dark: '#5b21b6', speech: '', speechTimer: 0, phase: 3.6 },
+            { id: 'bia', name: 'Bia (Mentora)', x: 785, y: 140, color: '#eab308', dark: '#a16207', speech: '', speechTimer: 0, phase: 4.8 }
+        ];
+
+        function squadSay(charId, text, dur = 3.8) {
+            const c = OFFICE_CHARS.find(x => x.id === charId);
+            if (c) {
+                c.speech = text;
+                c.speechTimer = dur;
+            }
+        }
+
+        function spawnOfficeConfetti() {
+            const colors = ['#10b981', '#06b6d4', '#f59e0b', '#a855f7', '#f43f5e'];
+            for (let i = 0; i < 45; i++) {
+                state.confetti.push({
+                    x: Math.random() * 960,
+                    y: -10 - Math.random() * 60,
+                    vx: (Math.random() - 0.5) * 90,
+                    vy: 70 + Math.random() * 110,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: 4 + Math.random() * 4,
+                    life: 2.5
+                });
+            }
+        }
+
+        let officeCanvas, officeCtx;
+        const OW = 960, OH = 210;
+
+        function initOfficeCanvas() {
+            officeCanvas = document.getElementById('office-canvas');
+            officeCtx = officeCanvas.getContext('2d');
+            resizeOffice();
+            window.addEventListener('resize', resizeOffice);
+            let last = performance.now();
+            function loop(ts) {
+                const dt = Math.min(0.05, (ts - last) / 1000);
+                last = ts;
+                drawOffice(ts / 1000, dt);
+                requestAnimationFrame(loop);
+            }
+            requestAnimationFrame(loop);
+        }
+
+        function resizeOffice() {
+            if (!officeCanvas) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            officeCanvas.width = OW * dpr;
+            officeCanvas.height = OH * dpr;
+            officeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function drawOffice(t, dt) {
+            if (!officeCtx) return;
+            const ctx = officeCtx;
+            if (state.serverAlertTimer > 0) state.serverAlertTimer -= dt;
+
+            // Fundo parede + piso do escritório
+            ctx.fillStyle = '#0c1324';
+            ctx.fillRect(0, 0, OW, OH);
+            ctx.fillStyle = '#111b33';
+            ctx.fillRect(0, 115, OW, OH - 115);
+
+            // Quadro Kanban na parede
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(45, 22, 130, 68, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = 'bold 9px Inter';
+            ctx.fillText('KANBAN SPRINT', 65, 36);
+            // Post-its coloridos no quadro
+            const postColors = ['#34d399', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa'];
+            for (let i = 0; i < 6; i++) {
+                ctx.fillStyle = postColors[i % postColors.length];
+                ctx.fillRect(55 + (i % 3) * 38, 44 + Math.floor(i / 3) * 20, 26, 14);
+            }
+
+            // Janela com skyline noturno/tech
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(230, 18, 260, 74, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(250, 50, 24, 40);
+            ctx.fillRect(285, 36, 30, 54);
+            ctx.fillRect(330, 46, 26, 44);
+            ctx.fillRect(380, 32, 34, 58);
+            ctx.fillRect(430, 48, 28, 42);
+
+            // Máquina de Café
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.roundRect(560, 42, 48, 52, 6); ctx.fill();
+            ctx.fillStyle = '#f97316';
+            ctx.fillRect(574, 72, 18, 14);
+            // Vaporzinho animado
+            ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(580, 68);
+            ctx.quadraticCurveTo(576 + Math.sin(t * 5) * 4, 60, 582, 52);
+            ctx.stroke();
+
+            // Rack do Servidor de Produção (com LEDs e alerta de fumaça/faísca)
+            const alert = state.serverAlertTimer > 0;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = alert ? '#ef4444' : '#334155';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(855, 22, 72, 92, 8); ctx.fill(); ctx.stroke();
+            for (let i = 0; i < 4; i++) {
+                ctx.fillStyle = Math.sin(t * 7 + i) > 0 ? (alert ? '#ef4444' : '#10b981') : '#334155';
+                ctx.fillRect(867, 34 + i * 18, 10, 6);
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(883, 34 + i * 18, 32, 6);
+            }
+            if (alert) {
+                ctx.font = '20px Inter';
+                ctx.fillText('🔥', 880, 26 + Math.sin(t * 14) * 3);
+            }
+
+            // Desenhar os 5 bonequinhos + mesas
+            OFFICE_CHARS.forEach(c => {
+                if (c.speechTimer > 0) c.speechTimer -= dt;
+                const bob = Math.sin(t * 3.5 + c.phase) * 2.5;
+
+                // Mesinha com monitor
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.roundRect(c.x - 36, c.y + 18, 72, 22, 6); ctx.fill();
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(c.x - 14, c.y + 10, 28, 12);
+
+                ctx.save();
+                ctx.translate(c.x, c.y + bob);
+
+                // Corpo
+                ctx.fillStyle = c.color;
+                ctx.strokeStyle = c.dark;
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-12, -2, 24, 18, 8); ctx.fill(); ctx.stroke();
+
+                // Cabeça
+                ctx.fillStyle = '#fde6d2';
+                ctx.strokeStyle = '#1e293b';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, -14, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+                // Olhos piscando
+                const blink = Math.sin(t * 1.6 + c.phase) > 0.96;
+                ctx.fillStyle = '#0f172a';
+                if (blink) {
+                    ctx.fillRect(-7, -15, 4, 1.5);
+                    ctx.fillRect(3, -15, 4, 1.5);
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(-5, -14, 2.2, 0, Math.PI * 2);
+                    ctx.arc(5, -14, 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Acessórios
+                if (c.id === 'qa') {
+                    // Boné verde + Lupa
+                    ctx.fillStyle = '#10b981';
+                    ctx.beginPath(); ctx.arc(0, -20, 13, Math.PI, 0); ctx.fill();
+                    ctx.fillRect(-14, -22, 28, 4);
+                    ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(17, -6, 5, 0, Math.PI * 2); ctx.stroke();
+                } else if (c.id === 'dev') {
+                    // Headset azul
+                    ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(0, -15, 15.5, Math.PI * 1.05, -0.05 * Math.PI); ctx.stroke();
+                } else if (c.id === 'po') {
+                    // Post-it amarelo na mão
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillRect(12, -4, 9, 9);
+                } else if (c.id === 'tl') {
+                    // Óculos roxos
+                    ctx.fillStyle = '#1e1b4b';
+                    ctx.fillRect(-9, -17, 7, 5);
+                    ctx.fillRect(2, -17, 7, 5);
+                } else if (c.id === 'bia') {
+                    // Estrelinha dourada de Mentora
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath(); ctx.arc(0, -32, 4.5, 0, Math.PI * 2); ctx.fill();
+                }
+
+                ctx.restore();
+
+                // Nome embaixo da mesa
+                ctx.font = 'bold 10px Inter';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.textAlign = 'center';
+                ctx.fillText(c.name, c.x, c.y + 52);
+
+                // Balão de fala se ativo
+                if (c.speech && c.speechTimer > 0) {
+                    ctx.save();
+                    ctx.font = '600 11px Inter';
+                    const tw = ctx.measureText(c.speech).width;
+                    const bw = tw + 16;
+                    const bx = Math.max(bw / 2 + 10, Math.min(OW - bw / 2 - 10, c.x));
+                    const by = c.y - 46;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath(); ctx.roundRect(bx - bw / 2, by - 12, bw, 22, 8); ctx.fill();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.speech, bx, by + 3);
+                    ctx.restore();
+                }
+            });
+
+            // Confetes
+            state.confetti = state.confetti.filter(p => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.life -= dt;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, p.size, p.size);
+                return p.life > 0 && p.y < OH;
+            });
+        }
+
+        /* =========================================================
+           5. INÍCIO E NAVEGAÇÃO ENTRE AS 5 FASES
+           ========================================================= */
+        function startExpediente() {
+            SoundFX.init();
+            SoundFX.success();
+            document.getElementById('screen-intro').classList.add('hidden');
+            document.getElementById('screen-end').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+
+            state = {
+                phase: 1,
+                xp: 0,
+                quality: 75,
+                medals: new Set(),
+                glossary: new Set(),
+                trapsTotal: 0,
+                trapsFirstTryCorrect: 0,
+                trapFailedAny: false,
+                serverAlertTimer: 0,
+                confetti: []
+            };
+
+            if (!officeCanvas) initOfficeCanvas();
+            else resizeOffice();
+
+            updateHUD('09:00');
+            renderPhase1Task();
+        }
+
+        function mentorFeedbackHtml(title, text, nextBtnLabel, nextActionStr) {
+            return `
+                <div class="mt-5 p-4 rounded-2xl bg-cyan-500/10 border border-cyan-400/30 animate-in">
+                    <div class="flex items-start gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-lg shrink-0">✨</div>
+                        <div class="flex-1">
+                            <div class="text-xs font-mono font-bold text-cyan-300 uppercase mb-1">Dica da Mentora Bia • ${title}</div>
+                            <p class="text-sm text-slate-200 leading-relaxed">${text}</p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="${nextActionStr}" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition active:scale-95">
+                            ${nextBtnLabel} <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           COMPONENTE REUTILIZÁVEL: PERGUNTA DE PEGADINHA
+           ========================================================= */
+        let currentTrapAttempts = 0;
+
+        function renderTrapQuestion({ badge, speakerId, speakerName, quote, question, options, correctIdx, glossaryId, mentorTitle, mentorText, nextLabel, nextFn }) {
+            currentTrapAttempts = 0;
+            state.trapsTotal++;
+            squadSay(speakerId, quote, 4.5);
+
+            const area = document.getElementById('stage-area');
+            area.innerHTML = `
+                <div class="animate-in">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-bold mb-3">
+                        <i class="fa-solid fa-triangle-exclamation"></i> ALERTA DE PEGADINHA • ${badge}
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-white/10 mb-4 flex items-start gap-3">
+                        <div class="text-2xl">💬</div>
+                        <div>
+                            <div class="text-xs font-bold text-amber-300 mb-0.5">${speakerName} disse:</div>
+                            <p class="text-sm sm:text-base italic text-white">"${quote}"</p>
+                        </div>
+                    </div>
+
+                    <h3 class="text-base sm:text-lg font-bold text-white mb-4">${question}</h3>
+
+                    <div id="trap-options" class="space-y-2.5">
+                        ${options.map((opt, idx) => `
+                            <button onclick="checkTrapAnswer(${idx}, ${correctIdx}, '${glossaryId}', \`${mentorTitle}\`, \`${mentorText}\`, '${nextLabel}', '${nextFn}')" class="w-full text-left p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 border border-white/10 hover:border-cyan-400/40 text-sm text-slate-100 transition">
+                                <span class="font-mono text-cyan-400 font-bold mr-2">${String.fromCharCode(65 + idx)})</span> ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="trap-feedback"></div>
+                </div>
+            `;
+        }
+
+        function checkTrapAnswer(idx, correctIdx, glossaryId, mentorTitle, mentorText, nextLabel, nextFn) {
+            const fb = document.getElementById('trap-feedback');
+            if (idx === correctIdx) {
+                SoundFX.success();
+                if (currentTrapAttempts === 0) {
+                    state.trapsFirstTryCorrect++;
+                    addXP(120);
+                    changeQuality(+5);
+                } else {
+                    addXP(50);
+                }
+                unlockGlossary(glossaryId);
+                squadSay('bia', 'Mandou muito bem! Não caiu na pegadinha!', 3.5);
+                document.querySelectorAll('#trap-options button').forEach((b, i) => {
+                    b.disabled = true;
+                    if (i === correctIdx) b.className = 'w-full text-left p-3.5 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-sm text-emerald-200 font-semibold';
+                    else b.classList.add('opacity-40');
+                });
+                fb.innerHTML = mentorFeedbackHtml(mentorTitle, mentorText, nextLabel, nextFn);
+            } else {
+                currentTrapAttempts++;
+                state.trapFailedAny = true;
+                SoundFX.error();
+                changeQuality(-6);
+                squadSay('bia', 'Opa! Cuidado com a pegadinha, tenta de novo!', 3);
+                fb.innerHTML = `
+                    <div class="mt-3 p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">
+                        <i class="fa-solid fa-circle-xmark mr-1"></i> Ops! Essa resposta cai na pegadinha clássica. Leia com atenção e tente outra opção!
+                    </div>
+                `;
+            }
+        }
+
+        /* =========================================================
+           FASE 1 (09:00) — DAILY & REFINAMENTO (SHIFT-LEFT)
+           ========================================================= */
+        const P1_ITEMS = [
+            { id: 1, text: 'O cupom tem data de validade?', valid: true },
+            { id: 2, text: 'Qual a cor da cadeira ergonômica do Leo (Dev)?', valid: false },
+            { id: 3, text: 'É possível acumular dois cupons na mesma compra?', valid: true },
+            { id: 4, text: 'Qual o valor mínimo da compra para usar o cupom?', valid: true },
+            { id: 5, text: 'Qual o sabor do café da copa hoje?', valid: false },
+            { id: 6, text: 'Como fica o arredondamento de centavos no desconto de 20%?', valid: true }
+        ];
+        let p1Selected = new Set();
+
+        function renderPhase1Task() {
+            state.phase = 1;
+            p1Selected.clear();
+            updateHUD('09:00');
+            squadSay('po', 'Pessoal, precisamos do cupom de 20% nessa Sprint!', 4);
+
+            document.getElementById('stage-area').innerHTML = `
+                <div class="animate-in">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold">FASE 1 • 09:00 • REFINAMENTO (SHIFT-LEFT)</span>
+                        <span class="text-xs text-slate-400">Selecione exatamente <b class="text-white">4 critérios essenciais</b></span>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-slate-900/75 border border-amber-500/30 mb-4">
+                        <div class="text-xs font-mono text-amber-300 font-bold mb-1">📋 USER STORY #101 — Carla (PO)</div>
+                        <p class="text-sm sm:text-base text-white font-semibold">"Como cliente da PixelPay, quero aplicar um cupom de 20% de desconto no checkout para pagar menos."</p>
+                    </div>
+
+                    <p class="text-sm text-slate-300 mb-3">Como QA, quais <b>4 perguntas/lacunas</b> você deve levantar agora no refinamento antes do Leo começar a codar?</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4" id="p1-grid">
+                        ${P1_ITEMS.map(item => `
+                            <button onclick="toggleP1(${item.id})" id="p1-btn-${item.id}" class="text-left p-3.5 rounded-2xl bg-slate-800/75 hover:bg-slate-700/80 border border-white/10 text-sm text-slate-200 transition flex items-center gap-2.5">
+                                <span class="w-5 h-5 rounded-md border border-slate-500 flex items-center justify-center text-xs shrink-0" id="p1-chk-${item.id}"></span>
+                                <span>${item.text}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="p1-msg" class="mb-3"></div>
+
+                    <button onclick="validatePhase1()" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition active:scale-95">
+                        Validar Critérios de Aceite
+                    </button>
+                </div>
+            `;
+        }
+
+        function toggleP1(id) {
+            SoundFX.click();
+            const btn = document.getElementById(`p1-btn-${id}`);
+            const chk = document.getElementById(`p1-chk-${id}`);
+            if (p1Selected.has(id)) {
+                p1Selected.delete(id);
+                btn.classList.remove('border-emerald-400', 'bg-emerald-500/15');
+                chk.innerHTML = '';
+            } else {
+                p1Selected.add(id);
+                btn.classList.add('border-emerald-400', 'bg-emerald-500/15');
+                chk.innerHTML = '<i class="fa-solid fa-check text-emerald-400"></i>';
+            }
+        }
+
+        function validatePhase1() {
+            const validIds = P1_ITEMS.filter(x => x.valid).map(x => x.id);
+            const allCorrect = p1Selected.size === 4 && validIds.every(id => p1Selected.has(id));
+            const msg = document.getElementById('p1-msg');
+
+            if (allCorrect) {
+                SoundFX.success();
+                addXP(150);
+                changeQuality(+6);
+                unlockGlossary('shift_left');
+                unlockMedal('aguia');
+                squadSay('dev', 'Boa! Essas regras evitaram 4 bugs antes do código!', 4);
+                msg.innerHTML = mentorFeedbackHtml(
+                    'Shift-Left Testing',
+                    'Perfeito! Questionar regras ambíguas no refinamento evita retrabalho e economiza horas de desenvolvimento e testes lá na frente.',
+                    'Ir para a Pegadinha #1',
+                    'renderPhase1Trap()'
+                );
+            } else {
+                SoundFX.error();
+                changeQuality(-4);
+                msg.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">Selecione exatamente os 4 itens ligados às regras de negócio do cupom (evite os 2 distratores irrelevantes!).</div>`;
+            }
+        }
+
+        function renderPhase1Trap() {
+            renderTrapQuestion({
+                badge: 'PEGADINHA #1',
+                speakerId: 'po',
+                speakerName: 'Carla (PO)',
+                quote: 'Não precisa gastar tempo revisando requisito agora, testa só quando o Leo entregar o código pronto!',
+                question: 'Por que essa afirmação é uma pegadinha perigosa para a qualidade?',
+                options: [
+                    'Porque testar só no final é mais barato e rápido para toda a squad.',
+                    'Porque encontrar falhas de requisito cedo (Shift-Left) reduz drasticamente o custo e o tempo de correção.',
+                    'Porque QA não pode participar de reuniões de Planning ou Refinamento.'
+                ],
+                correctIdx: 1,
+                glossaryId: 'shift_left',
+                mentorTitle: 'Custo de Defeitos & Shift-Left',
+                mentorText: 'Quanto mais tarde um defeito é encontrado, mais caro ele fica para corrigir. Participar do refinamento é uma das maiores armas de um QA moderno!',
+                nextLabel: 'Avançar para Fase 2 (11:00)',
+                nextFn: 'renderPhase2Task()'
+            });
+        }
+
+        /* =========================================================
+           FASE 2 (11:00) — ANÁLISE DE VALOR LIMITE (BVA)
+           ========================================================= */
+        const P2_VALUES = [
+            { val: '49,99', req: true },
+            { val: '50,00', req: true },
+            { val: '100,00', req: false },
+            { val: '200,00', req: false },
+            { val: '300,00', req: false },
+            { val: '500,00', req: true },
+            { val: '1000,00', req: true },
+            { val: '1000,01', req: true }
+        ];
+        let p2Selected = new Set();
+
+        function renderPhase2Task() {
+            state.phase = 2;
+            p2Selected.clear();
+            updateHUD('11:00');
+            squadSay('tl', 'Atenção às bordas do parcelamento sem juros!', 4);
+
+            document.getElementById('stage-area').innerHTML = `
+                <div class="animate-in">
+                    <span class="px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 text-xs font-mono font-bold">FASE 2 • 11:00 • ANÁLISE DE VALOR LIMITE</span>
+                    <div class="p-4 rounded-2xl bg-slate-900/75 border border-cyan-500/30 my-3">
+                        <div class="text-xs font-mono text-cyan-300 font-bold mb-1">📏 REGRA DE NEGÓCIO PIXELPAY</div>
+                        <p class="text-sm sm:text-base text-white font-semibold">"Parcelamento sem juros só é liberado para compras de <b>R$ 50,00</b> até <b>R$ 1.000,00</b>."</p>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-3">Escolha os <b>5 valores essenciais</b> (Valor Limite Inferior, Superior, vizinhos inválidos + 1 partição válida central), evitando valores redundantes:</p>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+                        ${P2_VALUES.map(v => `
+                            <button onclick="toggleP2('${v.val}')" id="p2-btn-${v.val}" class="p-3 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 font-mono font-bold text-sm text-slate-100 transition">
+                                R$ ${v.val}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="p2-msg" class="mb-3"></div>
+                    <button onclick="validatePhase2()" class="px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm transition active:scale-95">
+                        Validar Massa de Teste
+                    </button>
+                </div>
+            `;
+        }
+
+        function toggleP2(val) {
+            SoundFX.click();
+            const btn = document.getElementById(`p2-btn-${val}`);
+            if (p2Selected.has(val)) {
+                p2Selected.delete(val);
+                btn.classList.remove('border-cyan-400', 'bg-cyan-500/20', 'text-cyan-200');
+            } else {
+                p2Selected.add(val);
+                btn.classList.add('border-cyan-400', 'bg-cyan-500/20', 'text-cyan-200');
+            }
+        }
+
+        function validatePhase2() {
+            const reqVals = P2_VALUES.filter(v => v.req).map(v => v.val);
+            const ok = p2Selected.size === 5 && reqVals.every(v => p2Selected.has(v));
+            const msg = document.getElementById('p2-msg');
+            if (ok) {
+                SoundFX.success();
+                addXP(160);
+                changeQuality(+6);
+                unlockGlossary('bva');
+                unlockMedal('bordas');
+                squadSay('bia', 'Show! As bordas 49,99 / 50,00 / 1000,00 / 1000,01 são ouro!', 4);
+                msg.innerHTML = mentorFeedbackHtml(
+                    'Análise de Valor Limite (BVA)',
+                    'Excelente! Testar 100, 200 e 300 testa a mesma partição válida repetidas vezes. Focar nas fronteiras (49,99 | 50,00 | 1000,00 | 1000,01) + um valor central (500,00) maximiza a detecção de bugs!',
+                    'Ir para a Pegadinha #2',
+                    'renderPhase2Trap()'
+                );
+            } else {
+                SoundFX.error();
+                changeQuality(-4);
+                msg.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">Dica: Escolha os 4 valores de borda (um centavo abaixo/acima e os limites exatos) + o valor central (R$ 500,00), sem selecionar 100, 200 ou 300.</div>`;
+            }
+        }
+
+        function renderPhase2Trap() {
+            renderTrapQuestion({
+                badge: 'PEGADINHA #2',
+                speakerId: 'dev',
+                speakerName: 'Leo (Dev)',
+                quote: 'Já testei R$ 100, R$ 200 e R$ 300 e funcionou perfeitamente! Então o sistema está 100% livre de bugs, né?',
+                question: 'Qual princípio fundamental de Testes de Software desmonta essa afirmação?',
+                options: [
+                    'Sim, se 3 valores passaram, o código está matematicamente 100% livre de bugs.',
+                    'Testes mostram a presença de defeitos, não a ausência — e teste exaustivo é impossível.',
+                    'Basta testar apenas valores positivos que nunca haverá erro.'
+                ],
+                correctIdx: 1,
+                glossaryId: 'principio_ausencia',
+                mentorTitle: 'Princípios de Teste (ISTQB)',
+                mentorText: 'Nunca prometemos "100% sem bugs"! Testes reduzem o risco encontrando defeitos, mas não provam a ausência total deles.',
+                nextLabel: 'Avançar para Fase 3 (14:00)',
+                nextFn: 'renderPhase3Task()'
+            });
+        }
+
+        /* =========================================================
+           FASE 3 (14:00) — MINI-APP DE CHECKOUT HML (3 BUGS REAIS!)
+           ========================================================= */
+        let hmlBugsFound = new Set();
+        let hmlDiscount = 0;
+        let lastPayClick = 0;
+        let hmlHintIdx = 0;
+
+        function renderPhase3Task() {
+            state.phase = 3;
+            hmlBugsFound.clear();
+            hmlDiscount = 0;
+            lastPayClick = 0;
+            hmlHintIdx = 0;
+            updateHUD('14:00');
+            squadSay('dev', 'Liberei o Checkout em HML! Pode testar lá!', 4);
+
+            document.getElementById('stage-area').innerHTML = `
+                <div class="animate-in">
+                    <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+                        <span class="px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-mono font-bold">FASE 3 • 14:00 • TESTE EXPLORATÓRIO EM HML</span>
+                        <div class="flex items-center gap-2">
+                            <span id="hml-bug-counter" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-mono text-xs font-bold">Bugs Achados: 0/3</span>
+                            <button onclick="showHmlHint()" class="px-3 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-bold transition">
+                                <i class="fa-regular fa-lightbulb mr-1"></i>Dica da Bia
+                            </button>
+                        </div>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-300 mb-3">Explore o mini-app de Checkout abaixo como um QA real e descubra os <b>3 bugs escondidos</b>! Observe o painel <b>DevTools</b> ao lado.</p>
+
+                    <div id="hml-hint-box" class="hidden mb-3 p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-amber-200 text-xs"></div>
+
+                    <!-- Grid: Mini-App Checkout + DevTools -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <!-- Mini-App -->
+                        <div class="p-4 rounded-2xl bg-slate-900/90 border border-white/15">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2.5 mb-3">
+                                <span class="font-bold text-sm text-white">🛒 PixelPay Checkout (HML)</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">v1.4.2-hml</span>
+                            </div>
+
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-white/5 mb-3">
+                                <div>
+                                    <div class="font-bold text-sm text-white">🎧 Fone Bluetooth Pro</div>
+                                    <div class="text-xs text-slate-400">Preço unitário: R$ 200,00</div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <label class="text-xs text-slate-400">Qtd:</label>
+                                    <input id="hml-qty" type="number" value="1" oninput="updateHmlTotal()" class="w-16 px-2 py-1 rounded-lg bg-slate-950 border border-white/20 text-center font-mono text-sm text-white">
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="text-[11px] text-slate-400 mb-1">Cupons de teste: <code class="text-emerald-300">PIXEL20</code> (válido) | <code class="text-rose-300">EXPIRADO2023</code> (vencido)</div>
+                                <div class="flex gap-2">
+                                    <input id="hml-coupon" type="text" placeholder="Digite o cupom..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-white/20 text-xs font-mono text-white uppercase">
+                                    <button onclick="applyHmlCoupon()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">Aplicar</button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between py-2.5 border-t border-white/10 mb-3">
+                                <span class="text-sm text-slate-300">Total a Pagar:</span>
+                                <span id="hml-total" class="font-mono text-lg font-extrabold text-emerald-400">R$ 200,00</span>
+                            </div>
+
+                            <button onclick="payHml()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition active:scale-95">
+                                💳 Finalizar Pagamento
+                            </button>
+                        </div>
+
+                        <!-- Mini DevTools Console & Network -->
+                        <div class="p-4 rounded-2xl bg-slate-950 border border-white/15 flex flex-col">
+                            <div class="flex items-center justify-between border-b border-white/10 pb-2 mb-2">
+                                <span class="font-mono text-xs font-bold text-cyan-300"><i class="fa-solid fa-terminal mr-1.5"></i>DevTools • Console & Network</span>
+                                <span class="text-[10px] font-mono text-slate-500">Live Logs</span>
+                            </div>
+                            <div id="hml-logs" class="flex-1 min-h-[150px] max-h-52 overflow-y-auto font-mono text-[11px] space-y-1.5 text-slate-300">
+                                <div class="text-slate-500">[INFO] Ambiente HML carregado com sucesso.</div>
+                            </div>
+                            <!-- Lista de Bugs Registrados -->
+                            <div class="mt-3 pt-2.5 border-t border-white/10 grid grid-cols-3 gap-1.5 text-[10px] font-mono text-center">
+                                <div id="bug-pill-1" class="p-1.5 rounded-lg bg-white/5 text-slate-500">Bug 1: ???</div>
+                                <div id="bug-pill-2" class="p-1.5 rounded-lg bg-white/5 text-slate-500">Bug 2: ???</div>
+                                <div id="bug-pill-3" class="p-1.5 rounded-lg bg-white/5 text-slate-500">Bug 3: ???</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="p3-finish"></div>
+                </div>
+            `;
+        }
+
+        function addHmlLog(text, colorClass = 'text-slate-300') {
+            const logs = document.getElementById('hml-logs');
+            const div = document.createElement('div');
+            div.className = colorClass;
+            div.textContent = text;
+            logs.appendChild(div);
+            logs.scrollTop = logs.scrollHeight;
+        }
+
+        function registerHmlBug(num, label) {
+            if (hmlBugsFound.has(num)) return;
+            hmlBugsFound.add(num);
+            SoundFX.bugFound();
+            addXP(70);
+            document.getElementById('hml-bug-counter').textContent = `Bugs Achados: ${hmlBugsFound.size}/3`;
+            const pill = document.getElementById(`bug-pill-${num}`);
+            pill.className = 'p-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold';
+            pill.textContent = `✓ ${label}`;
+            squadSay('qa', `Achei o Bug #${num}: ${label}!`, 3.2);
+
+            if (hmlBugsFound.size === 3) {
+                unlockGlossary('exploratorio');
+                unlockMedal('cacador');
+                document.getElementById('p3-finish').innerHTML = mentorFeedbackHtml(
+                    'Teste Exploratório Completo!',
+                    'Você encontrou os 3 bugs críticos (Validação de campo negativo, Regra de cupom expirado e Duplo clique gerando HTTP 500)! Usar o DevTools é essencial no dia a dia de QA.',
+                    'Reportar para o Leo (Pegadinha #3)',
+                    'renderPhase3Trap()'
+                );
+            }
+        }
+
+        function updateHmlTotal() {
+            const qty = parseInt(document.getElementById('hml-qty').value, 10) || 0;
+            const total = qty * 200 * (1 - hmlDiscount);
+            document.getElementById('hml-total').textContent = `R$ ${total.toFixed(2).replace('.', ',')}`;
+            if (qty <= 0) {
+                addHmlLog(`[BUG DETECTADO] Quantidade inválida (${qty}) aceita! Total ficou R$ ${total.toFixed(2)}`, 'text-rose-400 font-bold');
+                registerHmlBug(1, 'Qtd <= 0');
+            }
+        }
+
+        function applyHmlCoupon() {
+            const code = document.getElementById('hml-coupon').value.trim().toUpperCase();
+            if (code === 'PIXEL20') {
+                hmlDiscount = 0.20;
+                addHmlLog('[POST /api/coupon] 200 OK — Cupom PIXEL20 aplicado (20%).', 'text-emerald-400');
+            } else if (code === 'EXPIRADO2023') {
+                hmlDiscount = 0.50;
+                addHmlLog('[WARN /api/coupon] 200 OK — Cupom EXPIRADO2023 vencido concedeu 50% de desconto!', 'text-amber-400 font-bold');
+                registerHmlBug(2, 'Cupom Expirado');
+            } else {
+                hmlDiscount = 0;
+                addHmlLog('[POST /api/coupon] 404 — Cupom inválido.', 'text-slate-400');
+            }
+            updateHmlTotal();
+        }
+
+        function payHml() {
+            const now = Date.now();
+            if (now - lastPayClick < 650) {
+                addHmlLog('[POST /api/pay] 500 Internal Server Error — Cobrança duplicada por duplo clique!', 'text-rose-400 font-bold');
+                state.serverAlertTimer = 2.5;
+                registerHmlBug(3, 'HTTP 500 Duplo');
+            } else {
+                const qty = parseInt(document.getElementById('hml-qty').value, 10) || 0;
+                if (qty <= 0) {
+                    addHmlLog('[POST /api/pay] 200 OK — Pagamento aprovado com valor inválido!', 'text-rose-400 font-bold');
+                    registerHmlBug(1, 'Qtd <= 0');
+                } else {
+                    addHmlLog('[POST /api/pay] 200 OK — Pagamento processado normalmente.', 'text-emerald-400');
+                }
+            }
+            lastPayClick = now;
+        }
+
+        function showHmlHint() {
+            const hints = [
+                'Dica 1: Tente colocar uma quantidade negativa (ex: -1) ou 0 no campo de Quantidade!',
+                'Dica 2: Teste aplicar o cupom vencido EXPIRADO2023 e veja o que acontece no desconto.',
+                'Dica 3: Clique rapidamente DUAS vezes seguidas no botão "Finalizar Pagamento"!'
+            ];
+            const box = document.getElementById('hml-hint-box');
+            box.classList.remove('hidden');
+            box.innerHTML = `<i class="fa-solid fa-sparkles mr-1"></i> <b>Mentora Bia:</b> ${hints[hmlHintIdx % hints.length]}`;
+            hmlHintIdx++;
+        }
+
+        function renderPhase3Trap() {
+            renderTrapQuestion({
+                badge: 'PEGADINHA #3',
+                speakerId: 'dev',
+                speakerName: 'Leo (Dev)',
+                quote: 'Na minha máquina funciona! Fecha esse bug 500 aí, deve ser cache do seu navegador.',
+                question: 'Qual é a postura profissional correta do(a) QA diante do clássico "na minha máquina funciona"?',
+                options: [
+                    'Fechar o bug imediatamente para não gerar clima ruim com o Dev.',
+                    'Coletar evidências (logs HTTP 500, payload, passos exatos, versão de HML) e reproduzir colaborativamente com o Dev.',
+                    'Discutir no canal geral culpando o Dev pelo erro.'
+                ],
+                correctIdx: 1,
+                glossaryId: 'exploratorio',
+                mentorTitle: 'Comunicação Colaborativa & Evidências',
+                mentorText: 'QA e Dev estão no mesmo time! Evidências claras (network, passos, ambiente) encerram discussões subjetivas e aceleram a correção.',
+                nextLabel: 'Avançar para Fase 4 (16:00)',
+                nextFn: 'renderPhase4TaskA()'
+            });
+        }
+
+        /* =========================================================
+           FASE 4 (16:00) — BUG REPORT & SEVERIDADE VS PRIORIDADE
+           ========================================================= */
+        function renderPhase4TaskA() {
+            state.phase = 4;
+            updateHUD('16:00');
+            squadSay('bia', 'Agora vamos escrever um Bug Report de respeito!', 4);
+
+            document.getElementById('stage-area').innerHTML = `
+                <div class="animate-in">
+                    <span class="px-3 py-1 rounded-full bg-violet-500/15 border border-violet-500/30 text-violet-300 text-xs font-mono font-bold">FASE 4A • 16:00 • BUG REPORT PROFISSIONAL</span>
+                    <h3 class="text-lg font-bold text-white mt-3 mb-2">Qual opção representa um Bug Report profissional para o erro de duplo clique?</h3>
+
+                    <div class="space-y-3 mb-4">
+                        <button onclick="checkBugReport(false)" class="w-full text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-sm text-slate-200 transition">
+                            <div class="font-bold text-rose-300 mb-1">Opção A</div>
+                            "O pagamento tá quebrado, deu erro aqui. Arruma aí por favor!"
+                        </button>
+                        <button onclick="checkBugReport(true)" class="w-full text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-sm text-slate-200 transition">
+                            <div class="font-bold text-emerald-300 mb-1">Opção B</div>
+                            <b>Título:</b> [Checkout HML] Duplo clique em "Finalizar Pagamento" gera HTTP 500 e cobrança duplicada.<br>
+                            <b>Passos:</b> 1. Adicionar item; 2. Clicar 2x rápido em Pagar.<br>
+                            <b>Esperado:</b> Botão desabilitar após 1º clique. <b>Obtido:</b> Erro 500 (log anexado).
+                        </button>
+                    </div>
+                    <div id="p4a-fb"></div>
+                </div>
+            `;
+        }
+
+        function checkBugReport(isGood) {
+            const fb = document.getElementById('p4a-fb');
+            if (isGood) {
+                SoundFX.success();
+                addXP(120);
+                changeQuality(+5);
+                unlockGlossary('bug_report');
+                fb.innerHTML = mentorFeedbackHtml(
+                    'Bug Report Impecável',
+                    'Um reporte claro com Título, Passos, Esperado vs. Obtido e Evidência permite que qualquer Dev reproduza e corrija o problema em minutos.',
+                    'Ir para Severidade vs. Prioridade (Pegadinha #4)',
+                    'renderPhase4TaskB()'
+                );
+            } else {
+                SoundFX.error();
+                changeQuality(-4);
+                fb.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">Reportes vagos ("tá quebrado") fazem o Dev perder tempo tentando adivinhar o que houve. Tente a outra opção!</div>`;
+            }
+        }
+
+        function renderPhase4TaskB() {
+            state.trapsTotal++;
+            currentTrapAttempts = 0;
+            squadSay('po', 'O nome da empresa está escrito "PixellPey" na Home!', 4);
+
+            document.getElementById('stage-area').innerHTML = `
+                <div class="animate-in">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-mono font-bold mb-3">
+                        <i class="fa-solid fa-triangle-exclamation"></i> PEGADINHA #4 • SEVERIDADE VS. PRIORIDADE
+                    </div>
+                    <p class="text-sm text-slate-300 mb-4">Classifique corretamente os 2 cenários abaixo:</p>
+
+                    <div class="space-y-4 mb-4">
+                        <div class="p-4 rounded-2xl bg-slate-900/75 border border-white/10">
+                            <div class="text-sm font-bold text-white mb-2">1) Erro de grafia no nome da empresa ("PixellPey") no banner principal da Home:</div>
+                            <select id="sev1" class="w-full p-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm text-white">
+                                <option value="">Selecione a classificação...</option>
+                                <option value="alta_alta">Alta Severidade / Alta Prioridade</option>
+                                <option value="baixa_alta">Baixa Severidade / Alta Prioridade</option>
+                                <option value="baixa_baixa">Baixa Severidade / Baixa Prioridade</option>
+                            </select>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-900/75 border border-white/10">
+                            <div class="text-sm font-bold text-white mb-2">2) Relatório legado obscuro de 1998 (usado 1x por ano) trava o sistema ao exportar:</div>
+                            <select id="sev2" class="w-full p-2.5 rounded-xl bg-slate-800 border border-white/15 text-sm text-white">
+                                <option value="">Selecione a classificação...</option>
+                                <option value="alta_baixa">Alta Severidade / Baixa Prioridade</option>
+                                <option value="baixa_alta">Baixa Severidade / Alta Prioridade</option>
+                                <option value="baixa_baixa">Baixa Severidade / Baixa Prioridade</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="p4b-fb" class="mb-3"></div>
+                    <button onclick="validatePhase4B()" class="px-6 py-3 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-bold text-sm transition active:scale-95">
+                        Confirmar Classificação
+                    </button>
+                </div>
+            `;
+        }
+
+        function validatePhase4B() {
+            const s1 = document.getElementById('sev1').value;
+            const s2 = document.getElementById('sev2').value;
+            const fb = document.getElementById('p4b-fb');
+
+            if (s1 === 'baixa_alta' && s2 === 'alta_baixa') {
+                SoundFX.success();
+                if (currentTrapAttempts === 0) { state.trapsFirstTryCorrect++; addXP(150); } else { addXP(60); }
+                changeQuality(+6);
+                unlockGlossary('sev_prio');
+                unlockMedal('escriba');
+                fb.innerHTML = mentorFeedbackHtml(
+                    'Severidade vs. Prioridade',
+                    'Cravou! Erro de grafia na marca não quebra o sistema (Baixa Severidade), mas queima o filme da empresa (Alta Prioridade). Já o crash no relatório de 1998 trava tudo (Alta Severidade), mas quase ninguém usa (Baixa Prioridade).',
+                    'Avançar para Fase Final (17:30)',
+                    'renderPhase5Task()'
+                );
+            } else {
+                currentTrapAttempts++;
+                state.trapFailedAny = true;
+                SoundFX.error();
+                changeQuality(-5);
+                fb.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">Lembre-se: Severidade = impacto técnico no sistema. Prioridade = urgência de negócio! Tente novamente.</div>`;
+            }
+        }
+
+        /* =========================================================
+           FASE 5 (17:30) — SEXTA DE DEPLOY + BOSS FINAL DE PEGADINHAS
+           ========================================================= */
+        function renderPhase5Task() {
+            state.phase = 5;
+            updateHUD('17:30');
+            squadSay('po', 'São 17:45 de sexta! Sobe esse hotfix do Pix agora!', 4.5);
+
+            document.getElementById('stage-area').innerHTML = `
+                <div class="animate-in">
+                    <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-xs font-mono font-bold">FASE 5 • 17:30 • DEPLOY DE SEXTA-FEIRA</span>
+                    <h3 class="text-lg font-bold text-white mt-3 mb-2">Leo subiu um hotfix de 2 linhas no Pix. Qual é o plano de validação correto antes do GO/NO-GO?</h3>
+
+                    <div class="space-y-2.5 mb-4">
+                        <button onclick="checkDeployPlan(false)" class="w-full text-left p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-sm text-slate-200">
+                            Subir direto em Produção sem testar — foram só 2 linhas de código!
+                        </button>
+                        <button onclick="checkDeployPlan(true)" class="w-full text-left p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-sm text-slate-200">
+                            Executar Reteste do defeito do Pix + Testes de Regressão nos fluxos críticos de pagamento + Smoke Test pós-deploy.
+                        </button>
+                        <button onclick="checkDeployPlan(false)" class="w-full text-left p-3.5 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-sm text-slate-200">
+                            Testar apenas a tela de login e liberar o deploy.
+                        </button>
+                    </div>
+                    <div id="p5-fb"></div>
+                </div>
+            `;
+        }
+
+        function checkDeployPlan(ok) {
+            const fb = document.getElementById('p5-fb');
+            if (ok) {
+                SoundFX.success();
+                addXP(150);
+                changeQuality(+8);
+                unlockGlossary('reteste_reg');
+                unlockMedal('guardiao');
+                squadSay('tl', 'Deploy seguro aprovado! Orgulho da squad!', 4);
+                fb.innerHTML = mentorFeedbackHtml(
+                    'Guardião da Produção',
+                    'Até 2 linhas de código podem derrubar a Produção! Reteste + Regressão nos fluxos críticos + Smoke Test garantem um fim de semana tranquilo.',
+                    'Encarar Boss Final (3 Pegadinhas Rápidas)',
+                    'renderBossTrap1()'
+                );
+            } else {
+                SoundFX.error();
+                changeQuality(-8);
+                fb.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-semibold">Cuidado! Subir sem reteste e regressão é receita certa para Rollback às 18h de sexta!</div>`;
+            }
+        }
+
+        function renderBossTrap1() {
+            renderTrapQuestion({
+                badge: 'BOSS FINAL 1/3',
+                speakerId: 'dev',
+                speakerName: 'Leo (Dev)',
+                quote: 'Reteste e Teste de Regressão são a mesma coisa, né?',
+                question: 'Qual é a diferença real entre Reteste e Teste de Regressão?',
+                options: [
+                    'Reteste valida se o bug corrigido não ocorre mais; Regressão garante que a correção não quebrou o que já funcionava.',
+                    'São sinônimos exatos usados apenas para parecer mais chique na Daily.',
+                    'Reteste é feito pelo cliente e Regressão é feita apenas pelo PO.'
+                ],
+                correctIdx: 0,
+                glossaryId: 'reteste_reg',
+                mentorTitle: 'Reteste vs. Regressão',
+                mentorText: 'Perfeito! Essa é uma das perguntas mais cobradas em entrevistas de QA Júnior!',
+                nextLabel: 'Boss Final 2/3',
+                nextFn: 'renderBossTrap2()'
+            });
+        }
+
+        function renderBossTrap2() {
+            renderTrapQuestion({
+                badge: 'BOSS FINAL 2/3',
+                speakerId: 'dev',
+                speakerName: 'Leo (Dev)',
+                quote: 'Eu já fiz testes unitários, então o QA não precisa fazer testes de integração ou E2E!',
+                question: 'Por que essa afirmação é uma pegadinha?',
+                options: [
+                    'Porque testes unitários já testam banco de dados, APIs externas e a experiência do usuário.',
+                    'Porque cada camada da Pirâmide de Testes tem um papel complementar e qualidade é responsabilidade de toda a squad.',
+                    'Porque testes unitários nunca encontram bugs.'
+                ],
+                correctIdx: 1,
+                glossaryId: 'shift_left',
+                mentorTitle: 'Pirâmide de Testes',
+                mentorText: 'Testes unitários validam partes isoladas; testes de integração e E2E validam se as peças funcionam juntas no mundo real!',
+                nextLabel: 'Boss Final 3/3',
+                nextFn: 'renderBossTrap3()'
+            });
+        }
+
+        function renderBossTrap3() {
+            renderTrapQuestion({
+                badge: 'BOSS FINAL 3/3',
+                speakerId: 'po',
+                speakerName: 'Carla (PO)',
+                quote: 'Rodamos todos os casos de teste e encontramos ZERO bugs! Então o software tem qualidade garantida para o usuário!',
+                question: 'Qual famoso conceito de QA alerta contra essa armadilha?',
+                options: [
+                    'Falácia da Ausência de Erros: um software sem bugs técnicos ainda pode falhar em atender a necessidade real do usuário.',
+                    'Lei do Deploy Perfeito: zero bugs significa sucesso automático no mercado.',
+                    'Princípio do Cache Infinito.'
+                ],
+                correctIdx: 0,
+                glossaryId: 'falacia',
+                mentorTitle: 'Falácia da Ausência de Erros',
+                mentorText: 'Excelente! Qualidade não é só ausência de crash — é entregar valor real, usabilidade e atender o problema do usuário.',
+                nextLabel: 'Finalizar Expediente (18:00) 🏆',
+                nextFn: 'finishExpediente()'
+            });
+        }
+
+        /* =========================================================
+           6. TELA FINAL (CERTIFICADO & RESUMO)
+           ========================================================= */
+        function finishExpediente() {
+            updateHUD('18:00');
+            if (!state.trapFailedAny) unlockMedal('imune');
+            if (state.quality >= 80) unlockMedal('pixelpay');
+
+            SoundFX.medal();
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-end').classList.remove('hidden');
+
+            const trapRate = state.trapsTotal > 0 ? Math.round((state.trapsFirstTryCorrect / state.trapsTotal) * 100) : 100;
+
+            document.getElementById('end-card').innerHTML = `
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-mono font-bold mb-3">
+                        <i class="fa-solid fa-award"></i> CERTIFICADO DE EXPEDIENTE — PIXELPAY TECH
+                    </div>
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-1">Expediente Concluído! 🎉</h2>
+                    <p class="text-sm text-slate-300">Patente alcançada: <b class="text-emerald-300 text-base">${getRank(state.xp)}</b></p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mb-6 text-center">
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="text-2xl font-mono font-extrabold text-amber-300">${state.xp}</div>
+                        <div class="text-xs text-slate-400">XP Total</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="text-2xl font-mono font-extrabold text-emerald-300">${Math.round(state.quality)}%</div>
+                        <div class="text-xs text-slate-400">Qualidade Final</div>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10">
+                        <div class="text-2xl font-mono font-extrabold text-cyan-300">${trapRate}%</div>
+                        <div class="text-xs text-slate-400">Pegadinhas de 1ª</div>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold mb-2.5">Medalhas Conquistadas (${state.medals.size}/7)</h3>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        ${MEDALS_DEF.map(m => {
+                            const has = state.medals.has(m.id);
+                            return `
+                                <div class="p-2.5 rounded-xl border text-center ${has ? 'bg-amber-500/15 border-amber-400/40' : 'bg-white/5 border-white/5 opacity-40'}">
+                                    <div class="text-xl mb-0.5">${m.icon}</div>
+                                    <div class="text-[11px] font-bold ${has ? 'text-white' : 'text-slate-400'}">${m.name}</div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+
+                <div class="mb-7">
+                    <h3 class="text-xs font-mono uppercase tracking-wider text-slate-400 font-bold mb-2">Conceitos de QA Dominados</h3>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${GLOSSARY_DEF.filter(g => state.glossary.has(g.id)).map(g => `
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold">${g.title}</span>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startExpediente()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-400 hover:to-cyan-400 text-slate-950 font-display font-bold text-base shadow-lg active:scale-95 transition">
+                        <i class="fa-solid fa-rotate-right mr-2"></i> Jogar Novamente
+                    </button>
+                </div>
+            `;
+        }
+
+        /* =========================================================
+           7. MODAIS: CADERNO DO QA & QUADRO DE MEDALHAS
+           ========================================================= */
+        function openNotebookModal() {
+            SoundFX.click();
+            const list = document.getElementById('notebook-list');
+            list.innerHTML = GLOSSARY_DEF.map(g => {
+                const unlocked = state.glossary.has(g.id);
+                return `
+                    <div class="p-3.5 rounded-2xl border ${unlocked ? 'bg-indigo-500/10 border-indigo-400/30' : 'bg-white/5 border-white/10 opacity-50'}">
+                        <div class="font-bold text-sm ${unlocked ? 'text-cyan-300' : 'text-slate-400'} mb-1">
+                            ${unlocked ? '✅ ' + g.title : '🔒 Conceito bloqueado — avance nas fases'}
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">${unlocked ? g.text : 'Complete as tarefas e pegadinhas para desbloquear esta anotação.'}</p>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('modal-notebook').classList.remove('hidden');
+        }
+
+        function openMedalsModal() {
+            SoundFX.click();
+            const grid = document.getElementById('medals-grid');
+            grid.innerHTML = MEDALS_DEF.map(m => {
+                const has = state.medals.has(m.id);
+                return `
+                    <div class="p-3.5 rounded-2xl border flex items-start gap-3 ${has ? 'bg-amber-500/15 border-amber-400/40' : 'bg-white/5 border-white/10 opacity-50'}">
+                        <div class="text-2xl">${m.icon}</div>
+                        <div>
+                            <div class="font-bold text-sm ${has ? 'text-white' : 'text-slate-400'}">${m.name}</div>
+                            <p class="text-xs text-slate-300 mt-0.5">${m.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('modal-medals').classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            SoundFX.click();
+            document.getElementById(id).classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
