@@ -9,7 +9,7 @@
 [![JavaScript](https://img.shields.io/badge/JavaScript_ES6+-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)](https://developer.mozilla.org/docs/Web/JavaScript)
 [![Open Source](https://img.shields.io/badge/Open_Source-Contribua-6e40c9?style=for-the-badge&logo=github)](https://github.com/vanessavb92/qa-quest/issues)
 
-[Jogar Online](https://vanessavb92.github.io/qa-quest/) • [Fases](#-fases-do-expediente) • [Arquitetura](#-stack-e-arquitetura) • [Como Rodar](#-como-executar-localmente) • [Contribuir](#-como-contribuir)
+[Jogar Online](https://vanessavb92.github.io/qa-quest/) • [Preview](#-preview) • [Fases](#-fases-do-expediente) • [Arquitetura](#-stack-e-arquitetura) • [Como Rodar](#-como-executar-localmente) • [Contribuir](#-como-contribuir)
 
 </div>
 
@@ -17,7 +17,17 @@
 
 ## 📸 Preview
 
-<!-- Arraste seus prints do jogo para substituir este comentário -->
+<div align="center">
+  <img src="assets/tela-inicial.png" alt="Tela inicial do QA Quest: Um Dia na Squad" width="100%" />
+  <br />
+  <sub><b>Tela inicial</b> — Apresentação da squad na PixelPay Tech e início do expediente às 09:00</sub>
+</div>
+
+<br />
+
+| Escritório & Fase 1 (Refinamento Shift-Left) | Quadro de Medalhas (7 Conquistas) |
+| :---: | :---: |
+| <img src="assets/fase1-refinamento.png" alt="Gameplay da Fase 1 no escritório da squad" width="100%" /> | <img src="assets/medalhas.png" alt="Quadro com as 7 medalhas colecionáveis" width="100%" /> |
 
 ---
 
