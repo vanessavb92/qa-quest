@@ -18,16 +18,16 @@
 ## 📸 Preview
 
 <div align="center">
-  <img src="assets/tela-inicial.png" alt="Tela inicial do QA Quest: Um Dia na Squad" width="100%" />
+  <img src="assets/tela-1.png" alt="Tela 1 do QA Quest: Um Dia na Squad" width="100%" />
   <br />
-  <sub><b>Tela inicial</b> — Apresentação da squad na PixelPay Tech e início do expediente às 09:00</sub>
+  <sub><b>Tela 1</b> — Apresentação da squad na PixelPay Tech e início do expediente</sub>
 </div>
 
 <br />
 
-| Escritório & Fase 1 (Refinamento Shift-Left) | Quadro de Medalhas (7 Conquistas) |
+| Tela 2 | Tela 3 |
 | :---: | :---: |
-| <img src="assets/fase1-refinamento.png" alt="Gameplay da Fase 1 no escritório da squad" width="100%" /> | <img src="assets/medalhas.png" alt="Quadro com as 7 medalhas colecionáveis" width="100%" /> |
+| <img src="assets/tela-2.png" alt="Tela 2 do QA Quest: Um Dia na Squad" width="100%" /> | <img src="assets/tela-3.png" alt="Tela 3 do QA Quest: Um Dia na Squad" width="100%" /> |
 
 ---
 
